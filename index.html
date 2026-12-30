@@ -1,75 +1,304 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>vilnius.pixele</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>pixele</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #121212;
-      color: #ffffff;
-      text-align: center;
-      margin: 0;
-      padding: 20px;
+    :root {
+      --bg: #0f0f13;
+      --card: #1a1a22;
+      --accent: #ff5e94;
+      --accent-glow: rgba(255, 94, 148, 0.35);
+      --green: #4ade80;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-    h1 { color: #ff6b9d; margin-bottom: 5px; }
-    p { color: #aaaaaa; margin-top: 0; }
-    #camera-box {
-      width: 100%;
-      max-width: 350px;
-      height: 350px;
-      margin: 20px auto;
-      background: #1e1e1e;
-      border: 2px dashed #ff6b9d;
-      border-radius: 16px;
-      overflow: hidden;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0 0 85px 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+    }
+    header {
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #262630;
+      background: rgba(15, 15, 19, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+    .brand span { color: var(--accent); }
+    .score-pill {
+      background: var(--card);
+      border: 1px solid #2e2e3a;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .view {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      animation: fadeIn 0.25s ease;
+    }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .scanner-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #14141b;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2px solid #2a2a36;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     video { width: 100%; height: 100%; object-fit: cover; }
-    button {
-      background-color: #ff6b9d;
-      color: #121212;
+    .reticle {
+      position: absolute;
+      inset: 22%;
+      border: 2px dashed rgba(255, 94, 148, 0.7);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+    .btn-primary {
+      width: 100%;
+      margin-top: 18px;
+      background: linear-gradient(135deg, #ff5e94, #ff85ad);
+      color: #0f0f13;
       border: none;
-      padding: 14px 28px;
+      padding: 16px;
       font-size: 16px;
-      font-weight: bold;
-      border-radius: 30px;
+      font-weight: 800;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid #2e2e3a;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 14px;
       cursor: pointer;
     }
-    #status { margin-top: 15px; font-size: 14px; color: #7bed9f; }
+    #status {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dex-header { margin-bottom: 16px; }
+    .dex-header h2 { margin: 0 0 4px 0; font-size: 22px; }
+    .dex-header p { margin: 0; color: var(--muted); font-size: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .flower-card {
+      background: var(--card);
+      border: 1px solid #2a2a35;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+    .flower-card.locked .emoji { filter: grayscale(100%) brightness(0.25); }
+    .flower-card.unlocked { border-color: var(--accent); box-shadow: 0 0 15px rgba(255,94,148,0.15); }
+    .emoji { font-size: 44px; display: block; margin-bottom: 8px; }
+    .fname { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .fzone { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .fpts {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+      background: #252530;
+      color: var(--accent);
+    }
+
+    #map {
+      width: 100%;
+      height: 380px;
+      border-radius: 20px;
+      border: 1px solid #2e2e3a;
+      margin-top: 10px;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(20, 20, 27, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #282834;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 18px 0;
+      z-index: 200;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    nav button.active { color: var(--accent); }
+    nav button span { font-size: 20px; }
   </style>
 </head>
 <body>
-  <h1>🌸 vilnius.pixele</h1>
-  <p>Senamiestis Flower Hunt</p>
 
-  <div id="camera-box">
-    <video id="video" autoplay playsinline></video>
+  <header>
+    <div class="brand">🌸 pixel<span>e</span></div>
+    <div class="score-pill" id="score-display">0 PTS • 0/6</div>
+  </header>
+
+  <div id="view-scan" class="view active">
+    <div class="scanner-frame">
+      <video id="video" autoplay playsinline></video>
+      <div class="reticle"></div>
+    </div>
+    <button class="btn-primary" onclick="startCamera()">📷 Start Mosaic Scanner</button>
+    <button class="btn-secondary" onclick="simulateCatch()">✨ Test Catch (Demo Unlock)</button>
+    <div id="status">Point camera at a flower mosaic in Senamiestis</div>
   </div>
 
-  <button onclick="startScanner()">Open Flower Scanner</button>
-  <div id="status">Ready to explore Vilnius!</div>
+  <div id="view-dex" class="view">
+    <div class="dex-header">
+      <h2>Vilnius Collection</h2>
+      <p>Find hidden flower mosaics across Senamiestis</p>
+    </div>
+    <div class="grid" id="dex-grid"></div>
+  </div>
 
+  <div id="view-map" class="view">
+    <div class="dex-header">
+      <h2>Vilnius Flower Zones</h2>
+      <p>Pink circles show approximate areas where mosaics hide</p>
+    </div>
+    <div id="map"></div>
+  </div>
+
+  <nav>
+    <button class="active" onclick="switchTab('scan', this)"><span>📷</span>Scan</button>
+    <button onclick="switchTab('dex', this)"><span>🌸</span>Collection</button>
+    <button onclick="switchTab('map', this)"><span>🗺️</span>Map</button>
+  </nav>
+
+  <script src="https://unpkg.com"></script>
   <script>
-    async function startScanner() {
-      const status = document.getElementById('status');
-      const video = document.getElementById('video');
-      status.innerText = "Starting camera & checking GPS...";
+    const FLOWERS = [
+      { id: 1, name: "Užupis Poppy", emoji: "🌺", zone: "Užupio g.", pts: 20, lat: 54.6806, lng: 25.2935 },
+      { id: 2, name: "Pilies Daisy", emoji: "🌼", zone: "Pilies g.", pts: 10, lat: 54.6835, lng: 25.2896 },
+      { id: 3, name: "Stiklių Rose", emoji: "🌹", zone: "Stiklių g.", pts: 30, lat: 54.6801, lng: 25.2862 },
+      { id: 4, name: "Literatų Tulip", emoji: "🌷", zone: "Literatų g.", pts: 25, lat: 54.6821, lng: 25.2913 },
+      { id: 5, name: "Rotušė Sunflower", emoji: "🌻", zone: "Rotušės a.", pts: 15, lat: 54.6783, lng: 25.2872 },
+      { id: 6, name: "Legendary Rūta", emoji: "🌿", zone: "Cathedral / Gedimino", pts: 50, lat: 54.6858, lng: 25.2877 }
+    ];
 
+    let unlocked = JSON.parse(localStorage.getItem('pixele_unlocked') || '[]');
+    let mapInitialized = false;
+
+    function updateUI() {
+      const totalPts = FLOWERS.filter(f => unlocked.includes(f.id)).reduce((sum, f) => sum + f.pts, 0);
+      document.getElementById('score-display').innerText = `${totalPts} PTS • ${unlocked.length}/${FLOWERS.length}`;
+
+      const grid = document.getElementById('dex-grid');
+      grid.innerHTML = FLOWERS.map(f => {
+        const isFound = unlocked.includes(f.id);
+        return `
+          <div class="flower-card ${isFound ? 'unlocked' : 'locked'}">
+            <span class="emoji">${f.emoji}</span>
+            <div class="fname">${isFound ? f.name : '??? Mosaic'}</div>
+            <div class="fzone">📍 ${f.zone}</div>
+            <div class="fpts">${isFound ? 'FOUND • +' + f.pts + ' PTS' : f.pts + ' PTS'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function startCamera() {
+      const status = document.getElementById('status');
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ 
-          video: { facingMode: "environment" } 
-        });
-        video.srcObject = stream;
-        status.innerText = "Camera active! Point at a flower mosaic.";
-      } catch (err) {
-        status.innerText = "Please allow camera access to scan flowers.";
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        document.getElementById('video').srcObject = stream;
+        status.innerText = "Scanner live! Line up a flower inside the pink box.";
+        status.style.color = "#4ade80";
+      } catch (e) {
+        status.innerText = "Camera blocked — allow camera permissions in browser settings.";
       }
     }
+
+    function simulateCatch() {
+      const locked = FLOWERS.filter(f => !unlocked.includes(f.id));
+      if (locked.length === 0) {
+        alert("🎉 You already caught all 6 Vilnius flowers!");
+        return;
+      }
+      const next = locked[0];
+      unlocked.push(next.id);
+      localStorage.setItem('pixele_unlocked', JSON.stringify(unlocked));
+      updateUI();
+      alert(`✨ NEW FLOWER FOUND!\n\n${next.emoji} ${next.name} (+${next.pts} PTS)\nCheck your Collection!`);
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      btn.classList.add('active');
+
+      if (tab === 'map' && !mapInitialized) {
+        mapInitialized = true;
+        const map = L.map('map').setView([54.6815, 25.2890], 15);
+        L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(map);
+
+        FLOWERS.forEach(f => {
+          L.circle([f.lat, f.lng], {
+            color: '#ff5e94',
+            fillColor: '#ff5e94',
+            fillOpacity: 0.25,
+            radius: 65
+          }).addTo(map).bindPopup(`<b>${f.name}</b><br>Clue: ${f.zone} (${f.pts} PTS)`);
+        });
+      }
+    }
+
+    updateUI();
   </script>
 </body>
 </html>
