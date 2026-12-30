@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vilnius.pixele</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { color: #ff6b9d; margin-bottom: 5px; }
+    p { color: #aaaaaa; margin-top: 0; }
+    #camera-box {
+      width: 100%;
+      max-width: 350px;
+      height: 350px;
+      margin: 20px auto;
+      background: #1e1e1e;
+      border: 2px dashed #ff6b9d;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    button {
+      background-color: #ff6b9d;
+      color: #121212;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+    }
+    #status { margin-top: 15px; font-size: 14px; color: #7bed9f; }
+  </style>
+</head>
+<body>
+  <h1>🌸 vilnius.pixele</h1>
+  <p>Senamiestis Flower Hunt</p>
+
+  <div id="camera-box">
+    <video id="video" autoplay playsinline></video>
+  </div>
+
+  <button onclick="startScanner()">Open Flower Scanner</button>
+  <div id="status">Ready to explore Vilnius!</div>
+
+  <script>
+    async function startScanner() {
+      const status = document.getElementById('status');
+      const video = document.getElementById('video');
+      status.innerText = "Starting camera & checking GPS...";
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: "environment" } 
+        });
+        video.srcObject = stream;
+        status.innerText = "Camera active! Point at a flower mosaic.";
+      } catch (err) {
+        status.innerText = "Please allow camera access to scan flowers.";
+      }
+    }
+  </script>
+</body>
+</html>
