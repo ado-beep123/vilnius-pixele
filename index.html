@@ -1,10 +1,12 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>pixele</title>
   <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root { --bg: #000; --panel: #111114; --border: #26262c; --pink: #ff4d8d; --green: #00f59b; --muted: #7a7a88; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -16,7 +18,6 @@
     .auth-box h1 span { color: var(--pink); }
     .auth-box p { font-size: 13px; color: var(--muted); margin: 0 0 20px 0; }
     .auth-input { width: 100%; background: #000; border: 2px solid var(--border); color: #fff; padding: 14px; margin-bottom: 12px; font-size: 14px; outline: none; }
-    .auth-input:focus { border-color: var(--pink); }
     .auth-btn { width: 100%; background: var(--pink); color: #000; border: none; padding: 16px; font-size: 12px; font-weight: 800; cursor: pointer; margin-top: 6px; }
     header { width: 100%; max-width: 480px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); background: #000; position: sticky; top: 0; z-index: 100; }
     .hud-user { font-size: 11px; color: var(--muted); }
@@ -28,41 +29,37 @@
     .view.active { display: block; }
     .scanner-wrap { width: 100%; aspect-ratio: 1 / 1; background: #09090b; border: 2px solid var(--border); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
     video { width: 100%; height: 100%; object-fit: cover; }
-    .cam-prompt { position: absolute; text-align: center; }
-    .cam-prompt button { background: transparent; border: 2px solid var(--pink); color: var(--pink); padding: 12px 18px; font-size: 10px; cursor: pointer; }
+    .cam-prompt { position: absolute; text-align: center; z-index: 10; }
+    .cam-prompt button { background: #000; border: 2px solid var(--pink); color: var(--pink); padding: 14px 18px; font-size: 10px; cursor: pointer; }
     .target-box { position: absolute; inset: 20%; border: 2px solid rgba(255,255,255,0.35); pointer-events: none; }
-    .shutter-area { display: flex; flex-direction: column; align-items: center; margin-top: 26px; }
+    .gps-pill { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.75); border: 1px solid var(--border); padding: 6px 10px; font-size: 10px; color: var(--green); }
+    .shutter-area { display: flex; flex-direction: column; align-items: center; margin-top: 22px; }
     .flash-circle { width: 96px; height: 96px; border-radius: 50%; background: var(--pink); border: 5px solid #fff; box-shadow: 0 0 25px rgba(255,77,141,0.45); color: #000; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .flash-circle:active { transform: scale(0.92); background: #fff; }
-    #scan-msg { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; }
+    #scan-msg { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; }
     .title { font-size: 14px; margin: 0 0 16px 0; }
     .city-card { background: var(--panel); border: 1px solid var(--border); padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .city-card h3 { margin: 0 0 4px 0; font-size: 15px; }
-    .city-card span { font-size: 12px; color: var(--muted); }
-    .city-score { color: var(--green); font-size: 12px; }
     .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .gal-item { background: var(--panel); border: 1px solid var(--border); padding: 14px; text-align: center; }
     .gal-item.found { border-color: var(--pink); }
     .gal-art { width: 64px; height: 64px; margin: 0 auto 10px auto; display: block; image-rendering: pixelated; }
     .gal-item.locked .gal-art { filter: brightness(0) invert(0.15); }
-    .gal-name { font-size: 10px; line-height: 1.4; margin-bottom: 6px; }
-    .gal-meta { font-size: 11px; color: var(--muted); }
     .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: var(--panel); border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px; }
     .lb-row.me { border-color: var(--green); }
-    .lb-rank { color: var(--pink); font-weight: 800; width: 32px; }
     #white-flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 999; transition: opacity 0.3s ease-out; }
     nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #000; border-top: 1px solid var(--border); display: flex; z-index: 200; }
     nav button { flex: 1; background: none; border: none; color: var(--muted); padding: 14px 4px; font-size: 9px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     nav button.active { color: var(--pink); }
     nav button span { font-size: 16px; }
   </style>
-</head><body>
+</head>
+<body>
   <div id="white-flash"></div>
 
   <div id="auth-screen">
     <div class="auth-box">
       <h1 class="pixel">PIXEL<span>E</span></h1>
-      <p>Create your Hunter Profile to start flashing flower mosaics in Vilnius.</p>
+      <p>Create your Hunter Profile to scan flower mosaics in Vilnius.</p>
       <input type="text" id="reg-user" class="auth-input" placeholder="Hunter Nickname" maxlength="16">
       <input type="email" id="reg-email" class="auth-input" placeholder="Email Address">
       <input type="password" id="reg-pass" class="auth-input" placeholder="Password">
@@ -81,26 +78,27 @@
   <div id="view-flash" class="view active">
     <div class="scanner-wrap">
       <video id="video" autoplay playsinline></video>
+      <div class="gps-pill pixel" id="gps-pill">GPS: OFF</div>
       <div class="cam-prompt" id="cam-prompt">
-        <button class="pixel" onclick="enableCam()">ENABLE CAMERA</button>
+        <button class="pixel" onclick="startSensors()">ENABLE CAMERA & GPS</button>
       </div>
       <div class="target-box"></div>
     </div>
     <div class="shutter-area">
       <button class="flash-circle pixel" onclick="triggerFlash()">FLASH!</button>
-      <div id="scan-msg">Center a flower mosaic in the frame and tap FLASH!</div>
+      <div id="scan-msg">Tap ENABLE CAMERA & GPS to start scanning</div>
     </div>
   </div>
 
   <div id="view-cities" class="view">
-    <h2 class="title pixel">CITIES</h2>
+    <h2 class="title pixel">CITIES & SETTINGS</h2>
     <div class="city-card">
-      <div><h3>🇱🇹 Vilnius (Senamiestis)</h3><span id="vilnius-sub">0 of 6 flower mosaics flashed</span></div>
-      <div class="city-score pixel" id="vilnius-pts">0 PTS</div>
+      <div><h3 style="margin:0 0 4px 0;font-size:15px;">🇱🇹 Vilnius (Senamiestis)</h3><span id="vilnius-sub" style="font-size:12px;color:var(--muted);">0 of 6 flashed</span></div>
+      <div class="pixel" style="color:var(--green);font-size:12px;" id="vilnius-pts">0 PTS</div>
     </div>
-    <div class="city-card" style="opacity:0.45;">
-      <div><h3>🌍 Next City (Locked)</h3><span>Expanding soon...</span></div>
-      <div class="city-score pixel">SOON</div>
+    <div class="city-card">
+      <div><h3 style="margin:0 0 4px 0;font-size:14px;">🛠️ Creator Test Mode</h3><span style="font-size:12px;color:var(--muted);">Bypass GPS distance check indoors</span></div>
+      <input type="checkbox" id="dev-bypass" style="width:22px;height:22px;accent-color:var(--pink);">
     </div>
   </div>
 
@@ -119,7 +117,11 @@
     <button class="pixel" onclick="nav('cities', this)"><span>🏙️</span>CITIES</button>
     <button class="pixel" onclick="nav('gallery', this)"><span>🌸</span>GALLERY</button>
     <button class="pixel" onclick="nav('rank', this)"><span>🏆</span>RANK</button>
-  </nav>  <script>
+  </nav>
+  <script>
+    // PASTE YOUR GOOGLE TEACHABLE MACHINE MODEL URL HERE:
+    const AI_MODEL_URL = "YOUR_TEACHABLE_MACHINE_URL_HERE";
+
     const ART = {
       poppy: `<svg class="gal-art" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="2" y="1" width="4" height="4" fill="#ff3b5c"/><rect x="1" y="2" width="6" height="2" fill="#ff3b5c"/><rect x="3" y="3" width="2" height="1" fill="#000"/><rect x="3" y="5" width="1" height="3" fill="#00f59b"/></svg>`,
       daisy: `<svg class="gal-art" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="6" fill="#fff"/><rect x="1" y="2" width="6" height="2" fill="#fff"/><rect x="3" y="2" width="2" height="2" fill="#ffd166"/><rect x="3" y="6" width="1" height="2" fill="#00f59b"/></svg>`,
@@ -129,17 +131,19 @@
       ruta: `<svg class="gal-art" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="1" width="2" height="5" fill="#00f59b"/><rect x="1" y="2" width="6" height="2" fill="#00f59b"/><rect x="2" y="5" width="4" height="1" fill="#10b981"/><rect x="3" y="6" width="2" height="2" fill="#059669"/></svg>`
     };
 
+    // Real GPS coordinates in Vilnius Senamiestis!
     const TILES = [
-      { id: "VLN_01", name: "VLN_01 POPPY", art: "poppy", pts: 20 },
-      { id: "VLN_02", name: "VLN_02 DAISY", art: "daisy", pts: 10 },
-      { id: "VLN_03", name: "VLN_03 CORNFLOWER", art: "blue", pts: 30 },
-      { id: "VLN_04", name: "VLN_04 TULIP", art: "tulip", pts: 25 },
-      { id: "VLN_05", name: "VLN_05 SUNFLOWER", art: "sun", pts: 15 },
-      { id: "VLN_06", name: "VLN_06 RUTA", art: "ruta", pts: 50 }
+      { id: "VLN_01", name: "VLN_01 POPPY", art: "poppy", pts: 20, lat: 54.6806, lng: 25.2935 },
+      { id: "VLN_02", name: "VLN_02 DAISY", art: "daisy", pts: 10, lat: 54.6835, lng: 25.2896 },
+      { id: "VLN_03", name: "VLN_03 CORNFLOWER", art: "blue", pts: 30, lat: 54.6801, lng: 25.2862 },
+      { id: "VLN_04", name: "VLN_04 TULIP", art: "tulip", pts: 25, lat: 54.6821, lng: 25.2913 },
+      { id: "VLN_05", name: "VLN_05 SUNFLOWER", art: "sun", pts: 15, lat: 54.6783, lng: 25.2872 },
+      { id: "VLN_06", name: "VLN_06 RUTA", art: "ruta", pts: 50, lat: 54.6858, lng: 25.2877 }
     ];
 
     let user = JSON.parse(localStorage.getItem('pixele_user') || 'null');
     let caught = JSON.parse(localStorage.getItem('pixele_caught') || '{}');
+    let userLat = null, userLng = null, aiModel = null;
 
     if (user) {
       document.getElementById('auth-screen').style.display = 'none';
@@ -149,7 +153,7 @@
     function registerPlayer() {
       const name = document.getElementById('reg-user').value.trim();
       const email = document.getElementById('reg-email').value.trim();
-      if (!name) { alert("Please enter a Hunter Nickname!"); return; }
+      if (!name) { alert("Enter a Hunter Nickname!"); return; }
       user = { name, email };
       localStorage.setItem('pixele_user', JSON.stringify(user));
       document.getElementById('hud-name').innerText = user.name;
@@ -157,28 +161,76 @@
       updateAll();
     }
 
-    async function enableCam() {
+    // Calculate distance in meters between 2 GPS points
+    function getMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3, p1 = lat1 * Math.PI/180, p2 = lat2 * Math.PI/180;
+      const dp = (lat2-lat1) * Math.PI/180, dl = (lon2-lon1) * Math.PI/180;
+      const a = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    async function startSensors() {
+      const msg = document.getElementById('scan-msg');
+      msg.innerText = "Starting Camera, GPS & AI Vision...";
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         document.getElementById('video').srcObject = stream;
         document.getElementById('cam-prompt').style.display = 'none';
-        document.getElementById('scan-msg').innerText = "Camera live — point at a mosaic & press FLASH!";
-      } catch (e) {
-        document.getElementById('scan-msg').innerText = "Camera permission denied — tap FLASH! to test!";
+      } catch (e) { msg.innerText = "Camera blocked — allow camera permission."; }
+
+      if ("geolocation" in navigator) {
+        navigator.geolocation.watchPosition(pos => {
+          userLat = pos.coords.latitude;
+          userLng = pos.coords.longitude;
+          const nearest = TILES.map(t => Math.round(getMeters(userLat, userLng, t.lat, t.lng))).sort((a,b)=>a-b)[0];
+          document.getElementById('gps-pill').innerText = `GPS: ${nearest}m AWAY`;
+        }, () => { document.getElementById('gps-pill').innerText = "GPS: BLOCKED"; }, { enableHighAccuracy: true });
+      }
+
+      if (AI_MODEL_URL.startsWith("http")) {
+        aiModel = await tmImage.load(AI_MODEL_URL + "model.json", AI_MODEL_URL + "metadata.json");
+        msg.innerText = "AI Vision + GPS Active! Ready to FLASH!";
+      } else {
+        msg.innerText = "GPS Active! (Add Teachable Machine URL to enable AI check)";
       }
     }
 
-    function triggerFlash() {
+    async function triggerFlash() {
       const wf = document.getElementById('white-flash');
-      wf.style.opacity = '1';
-      setTimeout(() => wf.style.opacity = '0', 140);
+      wf.style.opacity = '1'; setTimeout(() => wf.style.opacity = '0', 140);
+      const msg = document.getElementById('scan-msg');
+      const bypass = document.getElementById('dev-bypass').checked;
 
-      const next = TILES.find(t => !caught[t.id]);
-      if (!next) { document.getElementById('scan-msg').innerText = "ALL 6 VILNIUS MOSAICS FLASHED!"; return; }
-      caught[next.id] = { date: new Date().toLocaleDateString('en-GB'), pts: next.pts };
+      // 1. Check AI Vision if loaded
+      let detectedId = null;
+      if (aiModel) {
+        const preds = await aiModel.predict(document.getElementById('video'));
+        const best = preds.sort((a, b) => b.probability - a.probability)[0];
+        if (best.className === "Background" || best.probability < 0.80) {
+          msg.innerHTML = `<span style="color:#ff4d8d">❌ No flower mosaic detected (${Math.round(best.probability*100)}% ${best.className})</span>`;
+          return;
+        }
+        detectedId = best.className;
+      }
+
+      // 2. Check GPS Geofence (within 40 meters)
+      let targetTile = detectedId ? TILES.find(t => t.id === detectedId) : TILES.find(t => !caught[t.id]);
+      if (!targetTile) { msg.innerText = "No matching flower found!"; return; }
+      if (caught[targetTile.id]) { msg.innerText = `${targetTile.name} already in your gallery!`; return; }
+
+      if (!bypass) {
+        if (!userLat) { msg.innerText = "⚠️ Waiting for GPS lock (or turn on Test Mode in Cities tab)"; return; }
+        const dist = Math.round(getMeters(userLat, userLng, targetTile.lat, targetTile.lng));
+        if (dist > 40) {
+          msg.innerHTML = `<span style="color:#ff4d8d">📍 Too far! You are ${dist}m away (must be within 40m).</span>`;
+          return;
+        }
+      }
+
+      caught[targetTile.id] = { date: new Date().toLocaleDateString('en-GB'), pts: targetTile.pts };
       localStorage.setItem('pixele_caught', JSON.stringify(caught));
       updateAll();
-      document.getElementById('scan-msg').innerHTML = `<span style="color:#00f59b">⚡ FLASHED ${next.name}! (+${next.pts} PTS)</span>`;
+      msg.innerHTML = `<span style="color:#00f59b">⚡ FLASHED ${targetTile.name}! (+${targetTile.pts} PTS)</span>`;
     }
 
     function updateAll() {
@@ -186,26 +238,22 @@
       const totalPts = ids.reduce((sum, id) => sum + caught[id].pts, 0);
       document.getElementById('hud-pts').innerText = `${totalPts} PTS`;
       document.getElementById('hud-count').innerText = `${ids.length} / ${TILES.length} FLOWERS`;
-      document.getElementById('vilnius-sub').innerText = `${ids.length} of ${TILES.length} flower mosaics flashed`;
+      document.getElementById('vilnius-sub').innerText = `${ids.length} of ${TILES.length} flashed`;
       document.getElementById('vilnius-pts').innerText = `${totalPts} PTS`;
 
       document.getElementById('gallery-grid').innerHTML = TILES.map(t => {
         const info = caught[t.id];
-        return `<div class="gal-item ${info ? 'found' : 'locked'}">${ART[t.art]}<div class="gal-name pixel">${info ? t.name : 'UNFLASHED'}</div><div class="gal-meta">${info ? `+${t.pts} PTS • ${info.date}` : `${t.pts} PTS`}</div></div>`;
+        return `<div class="gal-item ${info ? 'found' : 'locked'}">${ART[t.art]}<div class="pixel" style="font-size:10px;margin-bottom:6px;">${info ? t.name : 'UNFLASHED'}</div><div style="font-size:11px;color:var(--muted);">${info ? `+${t.pts} PTS • ${info.date}` : `${t.pts} PTS`}</div></div>`;
       }).join('');
 
       const players = [
         { name: user ? user.name : 'YOU', pts: totalPts, count: ids.length, isMe: true },
         { name: 'SenamiestisPro', pts: 125, count: 5, isMe: false },
-        { name: 'UzupisCat', pts: 85, count: 4, isMe: false },
-        { name: 'Gediminas99', pts: 45, count: 2, isMe: false }
+        { name: 'UzupisCat', pts: 85, count: 4, isMe: false }
       ].sort((a, b) => b.pts - a.pts);
 
       document.getElementById('leaderboard-list').innerHTML = players.map((p, i) => `
-        <div class="lb-row ${p.isMe ? 'me' : ''}">
-          <div><span class="lb-rank">#${i + 1}</span> <strong>${p.name}</strong></div>
-          <div class="pixel" style="font-size:11px;">${p.pts} PTS (${p.count})</div>
-        </div>
+        <div class="lb-row ${p.isMe ? 'me' : ''}"><div><strong style="color:var(--pink);">#${i + 1}</strong> <strong>${p.name}</strong></div><div class="pixel" style="font-size:11px;">${p.pts} PTS (${p.count})</div></div>
       `).join('');
     }
 
